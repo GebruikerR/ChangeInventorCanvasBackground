@@ -5,14 +5,19 @@ using System.Windows;
 using System.Windows.Forms; // Required for MsgBox/MessageBox
 using Inventor.InternalNames;
 using Inventor.InternalNames.Ribbon;
+using ChangeBackground.Utilities;
+
 public class MyButton
 {
     private Inventor.Application _inventor;
     private ButtonDefinition _settingsButton;
+    private ButtonClickHandler _clickHandler;
 
     public MyButton(Inventor.Application inventor)
     {
         _inventor = inventor;
+        _clickHandler = new ButtonClickHandler();
+        _clickHandler.OnClickDetected += HandleClickDetected;
 
         SetupButtonDefinition();
         AddButtonDefinitionToRibbon();
@@ -76,13 +81,49 @@ public class MyButton
     {
         try
         {
-            ChangeBackground.ChangeBackground.Execute(_inventor);
-
+            // Log button press
+            LoggingUtility.Log("Button pressed");
+            
+            // Handle click detection
+            _clickHandler.HandleClick();
         }
         catch (Exception ex)
         {
             // MsgBox becomes MessageBox.Show()
             MessageBox.Show("Something went wrong while running rule. Message: " + ex.Message);
+            LoggingUtility.Log($"Error: {ex.Message}");
+        }
+    }
+
+    private void HandleClickDetected(int clickCount)
+    {
+        if (clickCount == 1)
+        {
+            // Single click - switch theme
+            try
+            {
+                LoggingUtility.Log("Single click detected - switching theme");
+                ThemeUtilities.SwitchTheme(_inventor);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Error switching theme: " + ex.Message);
+                LoggingUtility.Log($"Error switching theme: {ex.Message}");
+            }
+        }
+        else if (clickCount == 2)
+        {
+            // Double click - open menu dialog
+            try
+            {
+                LoggingUtility.Log("Double click detected - opening menu");
+                ChangeBackground.ChangeBackground.Execute(_inventor);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Something went wrong while running rule. Message: " + ex.Message);
+                LoggingUtility.Log($"Error opening menu: {ex.Message}");
+            }
         }
     }
 }
