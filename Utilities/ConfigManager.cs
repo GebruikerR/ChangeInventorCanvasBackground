@@ -8,7 +8,11 @@ namespace ChangeBackground.Utilities
     {
         private static readonly string ConfigDir = Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-            "ChangeInventorCanvasBackground");
+            "Roaming",
+            "Autodesk",
+            "ApplicationPlugins",
+            "ChangeBackground.bundle",
+            "Contents");
         
         private static readonly string ConfigFilePath = Path.Combine(ConfigDir, "config.json");
         private static Config _config;
