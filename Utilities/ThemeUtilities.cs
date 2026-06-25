@@ -5,8 +5,12 @@ namespace ChangeBackground.Utilities
 {
     public static class ThemeUtilities
     {
+        private const string LightThemeName = "Light";
+        private const string DarkThemeName = "Dark";
+
         /// <summary>
         /// Switches the current canvas background color scheme from dark to light or vice versa.
+        /// Always switches between "Light" and "Dark" themes only.
         /// </summary>
         public static void SwitchTheme(Inventor.Application invApplication)
         {
@@ -35,8 +39,8 @@ namespace ChangeBackground.Utilities
                 string currentSchemeName = activeScheme.Name;
                 LoggingUtility.Log($"Current theme: {currentSchemeName}");
 
-                // Determine if we're in a light or dark theme
-                string targetSchemeName = DetermineTargetTheme(currentSchemeName, schemes);
+                // Determine target theme
+                string targetSchemeName = DetermineTargetTheme(currentSchemeName);
 
                 if (targetSchemeName != null)
                 {
@@ -52,7 +56,7 @@ namespace ChangeBackground.Utilities
                     }
                 }
 
-                LoggingUtility.Log("Error: Could not find target theme to switch to");
+                LoggingUtility.Log($"Error: Could not find '{targetSchemeName}' theme to switch to");
             }
             catch (Exception ex)
             {
@@ -62,84 +66,18 @@ namespace ChangeBackground.Utilities
 
         /// <summary>
         /// Determines the target theme based on the current theme.
-        /// Maps light themes to a dark theme and vice versa.
+        /// If current is "Light", switch to "Dark". If current is anything else, switch to "Light".
         /// </summary>
-        private static string DetermineTargetTheme(string currentSchemeName, ColorSchemes availableSchemes)
+        private static string DetermineTargetTheme(string currentSchemeName)
         {
-            // List of known light themes
-            string[] lightThemes = { "Light", "High Contrast" };
-            
-            // List of known dark themes
-            string[] darkThemes = { "Dark", "Winter Night", "Forest", "Wonderland", "Deep Blue", "Winter Day", "Millennium" };
-
-            bool isCurrentLight = IsLightTheme(currentSchemeName);
-
-            // Get all available scheme names
-            System.Collections.Generic.List<string> availableSchemeNames = new System.Collections.Generic.List<string>();
-            for (int i = 1; i <= availableSchemes.Count; i++)
+            if (currentSchemeName.Equals(LightThemeName, System.StringComparison.OrdinalIgnoreCase))
             {
-                if (availableSchemes[i] is ColorScheme scheme)
-                {
-                    availableSchemeNames.Add(scheme.Name);
-                }
-            }
-
-            // If currently light, find a dark theme
-            if (isCurrentLight)
-            {
-                foreach (string darkTheme in darkThemes)
-                {
-                    if (availableSchemeNames.Contains(darkTheme))
-                    {
-                        return darkTheme;
-                    }
-                }
-                // If no preferred dark theme found, use the first non-light theme
-                foreach (string name in availableSchemeNames)
-                {
-                    if (!IsLightTheme(name) && name != currentSchemeName)
-                    {
-                        return name;
-                    }
-                }
+                return DarkThemeName;
             }
             else
             {
-                // If currently dark, find a light theme
-                foreach (string lightTheme in lightThemes)
-                {
-                    if (availableSchemeNames.Contains(lightTheme))
-                    {
-                        return lightTheme;
-                    }
-                }
-                // If no preferred light theme found, use the first light theme
-                foreach (string name in availableSchemeNames)
-                {
-                    if (IsLightTheme(name) && name != currentSchemeName)
-                    {
-                        return name;
-                    }
-                }
+                return LightThemeName;
             }
-
-            return null;
-        }
-
-        /// <summary>
-        /// Determines if a theme name represents a light theme.
-        /// </summary>
-        private static bool IsLightTheme(string themeName)
-        {
-            string[] lightThemes = { "Light", "High Contrast" };
-            foreach (string lightTheme in lightThemes)
-            {
-                if (themeName.Equals(lightTheme, System.StringComparison.OrdinalIgnoreCase))
-                {
-                    return true;
-                }
-            }
-            return false;
         }
     }
 }

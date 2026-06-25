@@ -8,15 +8,19 @@ namespace ChangeBackground.Utilities
         private DateTime _lastClickTime = DateTime.MinValue;
         private int _clickCount = 0;
         private System.Timers.Timer _resetTimer;
-        private readonly double _clickWindowMs = 2000; // 2 seconds
+        private double _clickWindowMs;
 
         public event Action<int> OnClickDetected; // Parameter: number of clicks detected
 
         public ButtonClickHandler()
         {
+            // Load the click window from config
+            _clickWindowMs = ConfigManager.GetClickWindowMs();
             _resetTimer = new System.Timers.Timer(_clickWindowMs);
             _resetTimer.Elapsed += ResetClickCount;
             _resetTimer.AutoReset = false;
+            
+            LoggingUtility.Log($"ButtonClickHandler initialized with click window: {_clickWindowMs}ms");
         }
 
         public void HandleClick()

@@ -3,6 +3,7 @@ using System;
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Forms; // Required for MessageBox
+using ChangeBackground.Utilities;
 
 // Change the GUID here and use the same as in the addin file!
 [Guid("4a478a3c-556f-4936-bb39-4d3bf3749e05"), ComVisible(true)]
@@ -26,6 +27,10 @@ public class StandardAddInServer : ApplicationAddInServer
     {
         try
         {
+            // Load the configuration when the add-in is activated
+            ConfigManager.LoadConfig();
+            LoggingUtility.Log("Add-in activated - configuration loaded");
+
             // initialize the rule class
             // Assuming MyButton is a class that takes the Inventor.Application object in its constructor
             _myButton = new MyButton(AddInSiteObject.Application);
